@@ -274,6 +274,13 @@ body.tall #hint{bottom:calc(env(safe-area-inset-bottom,0px) + 86px)}
 .round.a{right:0;top:0;background:var(--a)}
 .round.b{left:0;top:48px;background:var(--b)}
 .round.on,.pill.on{transform:translateY(2px);box-shadow:0 2px 0 var(--btn-edge);filter:brightness(1.15)}
+body.desk #app{max-width:1400px}
+body.wide #app{max-width:none;grid-template-columns:172px 1fr 172px;grid-template-rows:auto 1fr auto;
+  grid-template-areas:"head head head" "qbar screen mid" "dpad screen ab";padding-block:10px 14px}
+body.wide #qbar{flex-direction:column;width:132px;align-self:start;margin-top:8px}
+body.wide #qbar .qb{flex:0 0 auto}
+body.wide #mid{align-self:start;margin-top:8px}
+body.wide #dpad,body.wide #ab{align-self:end}
 @media (orientation:landscape) and (max-height:560px){
   #app{max-width:none;grid-template-columns:auto 1fr auto;grid-template-rows:1fr auto;
     grid-template-areas:"dpad screen ab" "qbar screen mid";padding:10px max(16px,env(safe-area-inset-left))}
@@ -294,7 +301,7 @@ body.tall #hint{bottom:calc(env(safe-area-inset-bottom,0px) + 86px)}
       <div id="hint" class="hide"></div>
       <div id="title" class="hide">
         <div class="logo">MÖKKI</div>
-        <div class="sub">mummon mökki · versio 0.76</div>
+        <div class="sub">mummon mökki · versio 0.77</div>
         <div class="box tbox"><div class="warn hide"></div><ul class="opts" id="tmenu"></ul></div>
       </div>
       <div id="dialog" class="box hide"><div class="t"></div><ul class="opts"></ul><span class="more">▼</span></div>
@@ -5575,7 +5582,7 @@ function drawPlayer(){if(!CH)return;if(BOAT)return;if(NAKU){drawNaku();return;}i
   const fi=PL.moving&&prog<16?(PL.parity?1:2):0;const x=Math.round(PL.px),y=Math.round(PL.py);
   ell(ctx,x+17,y+29,10,2,'rgba(14,52,70,.35)');const blink=!PL.moving&&PL.dir!=='up'&&(frame%250)<7;if(HDV){const c=hdPlayer()[PL.dir][blink?3:fi];dS(ctx,c,x+16-c.width/4,y+30-c.bot-1);return;}ctx.drawImage(CH[PL.dir][blink?3:fi],x-3,y-24);}
 function draw(){
-  if(hdOn()!==HDV)layout();ctx.setTransform(HDV?2:1,0,0,HDV?2:1,0,0);
+  if(hdOn()!==HDV||(DESKV&&S&&S.scene!==LSC))layout();ctx.setTransform(HDV?2:1,0,0,HDV?2:1,0,0);
   ctx.fillStyle=S&&INDOOR[S.scene]?'#211812':S&&FOREST_SC[S.scene]?'#12201a':'#162418';ctx.fillRect(0,0,VW,VH);
   const sc=S.scene,mapW=sc!=='tupa'?YW*TS:320,mapH=sc!=='tupa'?YH*TS:288;
   let fx=PL.px+16,fy=PL.py+16;
@@ -5702,11 +5709,26 @@ function layout(){const wrap=$('#screenWrap');
     else{VW=320;VH=clamp(Math.round(320*H/W),300,760);PADT_L=40;QPAD=QP;}
     if(cv.width!==VW*SC||cv.height!==VH*SC){cv.width=VW*SC;cv.height=VH*SC;ctx.imageSmoothingEnabled=false;LM=null;makeVignette();}
     wrap.style.width=W+'px';wrap.style.height=H+'px';const s=W/160;$('#ui').style.setProperty('--s',s);return;}
-  document.body.classList.remove('tall','pad');PADT_L=40;if(cv.width!==320*SC||cv.height!==288*SC){VW=320;VH=288;cv.width=320*SC;cv.height=288*SC;ctx.imageSmoothingEnabled=false;LM=null;makeVignette();}
+  document.body.classList.remove('tall','pad');PADT_L=40;
+  if(deskLayout(wrap,SC))return;document.body.classList.remove('desk','wide');
+  if(cv.width!==320*SC||cv.height!==288*SC){VW=320;VH=288;cv.width=320*SC;cv.height=288*SC;ctx.imageSmoothingEnabled=false;LM=null;makeVignette();}
   const land=innerWidth>innerHeight&&innerHeight<=560;
   let aw,ah;if(land){aw=innerWidth-2*130-40;ah=innerHeight-24;}else{aw=Math.min(innerWidth,560)-32;ah=innerHeight-60-170-30-76;}
   let s=Math.min(aw/160,ah/144);if(s>=2)s=Math.floor(s);s=clamp(s,1,5);
   wrap.style.width=160*s+'px';wrap.style.height=144*s+'px';$('#ui').style.setProperty('--s',s);}
+/* v0.77: tietokoneella peliruutu täyttää ikkunan ja näyttää enemmän maailmaa (ei kosketuskokeilua, ikkuna vähintään 700 × 560).
+   Leveä ikkuna: ohjaimet sivuilla (body.wide). Korkea ikkuna: ohjaimet alla (body.desk). Ulkona kokonaisluku-skaalaus, sisällä huone täyttää korkeuden. */
+let DESKV=false,LSC=null;
+function deskLayout(wrap,SC){const W=innerWidth,H=innerHeight;DESKV=!TOUCHX&&W>=700&&H>=560;if(!DESKV)return false;
+  const wide=W/H>=1.25;document.body.classList.add('desk');document.body.classList.toggle('wide',wide);
+  const aw=wide?W-2*172-32:Math.min(W,1400)-32,ah=wide?H-24-34:H-34-76-180-60;
+  LSC=S&&S.scene;const okM=typeof YW==='number'&&YW>0,mw=okM?YW*TS:9999,mh=okM?(S.scene==='tupa'?288:YH*TS):9999;let vw,vh,k;
+  if(HDV){vh=clamp(mh,288,420);k=ah/vh;vw=clamp(Math.round(aw/k),320,Math.max(320,Math.min(720,mw+64)));}
+  else{k=ah>=576?Math.floor(ah/288):Math.max(1,ah/300);vh=Math.min(420,Math.floor(ah/k));if(vh<288){vh=288;k=ah/288;}vw=Math.floor(aw/k);vw=clamp(vw,320,720);
+    if(mode!=='title'){vw=Math.max(320,Math.min(vw,mw));vh=Math.max(288,Math.min(vh,mh));}}
+  VW=vw;VH=vh;if(cv.width!==VW*SC||cv.height!==VH*SC){cv.width=VW*SC;cv.height=VH*SC;ctx.imageSmoothingEnabled=false;LM=null;makeVignette();}
+  k=Math.min(k,aw/VW,ah/VH);const ww=Math.round(VW*k),wh=Math.round(VH*k);wrap.style.width=ww+'px';wrap.style.height=wh+'px';
+  $('#ui').style.setProperty('--s',clamp(Math.min(wh/190,ww/170),2,4));return true;}
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,100));
 
 /* ---------- käynnistys ---------- */
