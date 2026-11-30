@@ -295,7 +295,7 @@ body.tall.deskt #app{position:relative;height:100%;margin:0 auto;transform:trans
       <div id="hint" class="hide"></div>
       <div id="title" class="hide">
         <div class="logo">MÖKKI</div>
-        <div class="sub">mummon mökki · versio 0.78</div>
+        <div class="sub">mummon mökki · versio 0.79</div>
         <div class="box tbox"><div class="warn hide"></div><ul class="opts" id="tmenu"></ul></div>
       </div>
       <div id="dialog" class="box hide"><div class="t"></div><ul class="opts"></ul><span class="more">▼</span></div>
@@ -1549,7 +1549,7 @@ const REPOLA_KANSI={x0:16,x1:21,y0:4,y1:8};
 function buildRepola(){const W=26,H=20,G=[],O=[];
   for(let y=0;y<H;y++){G.push([]);for(let x=0;x<W;x++)G[y].push(hash(x,y,401)<0.06?'f':'g');}
   const pp=(x,y)=>{G[y][x]='p';};
-  for(let y=0;y<H;y++){pp(23,y);pp(24,y);}pp(25,10);pp(22,10);pp(22,12);
+  for(let y=0;y<H;y++){pp(23,y);pp(24,y);}pp(22,10);pp(22,12); /* v0.79: Repolaan tullaan hiekkatietä oikeasta alareunasta, itäreunan haara poistettu */
   pp(3,5);for(let x=1;x<=12;x++)pp(x,6);pp(12,4);pp(12,5);
   for(const [x,y] of [[12,7],[13,7],[13,8],[14,8],[14,9],[15,9],[16,9],[17,9],[18,9],[19,9],[19,10],[20,10],[21,10]])pp(x,y);
   for(let y=7;y<=12;y++)pp(12,y);for(let x=12;x<=21;x++)pp(x,12);
@@ -1562,7 +1562,7 @@ function buildRepola(){const W=26,H=20,G=[],O=[];
     {k:'tree',x:10,y:4,w:1,h:1,v:'manty'},{k:'tree',x:14,y:16,w:1,h:1,v:'manty'},{k:'tree',x:22,y:0,w:1,h:1,v:'kuusi'},{k:'tree',x:22,y:2,w:1,h:1,v:'manty'},{k:'tree',x:22,y:4,w:1,h:1,v:'koivu'},{k:'tree',x:22,y:6,w:1,h:1,v:'manty'},{k:'tree',x:22,y:8,w:1,h:1,v:'kuusi'},{k:'tree',x:10,y:14,w:1,h:1,v:'manty'},{k:'tree',x:12,y:15,w:1,h:1,v:'manty'},
     {k:'tree',x:15,y:7,w:1,h:1,v:'koivu'});
   const vapaa=(x,y)=>G[y][x]!=='p'&&!O.some(o=>x>=o.x-1&&x<o.x+o.w+1&&y>=o.y&&y<o.y+o.h+2)&&!(x>=REPOLA_KANSI.x0-1&&x<=REPOLA_KANSI.x1+1&&y>=REPOLA_KANSI.y0&&y<=REPOLA_KANSI.y1+2);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const reuna=x===0||x>=25||y>=18||(y===0&&x<16);if(!reuna||!vapaa(x,y))continue;if(x>=25&&(y>=9&&y<=11))continue;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const reuna=x===0||x>=25||y>=18||(y===0&&x<16);if(!reuna||!vapaa(x,y))continue;
     if(hash(x,y,402)<(x>=25||y>=18?.7:.45))O.push({k:'tree',x,y,w:1,h:1,v:hash(x,y,403)<.5?'manty':hash(x,y,404)<.5?'koivu':'kuusi'});}
   return {W,H,grid:G,objs:O};}
 function drawRepolaGround(g){const K=REPOLA_KANSI,X0=K.x0*32,Y0=K.y0*32,Wd=(K.x1-K.x0+1)*32,Hd=(K.y1-K.y0+1)*32;
@@ -1685,7 +1685,7 @@ function repolaKaynti(){if(!S.flags.repolaKaynti){S.flags.repolaKaynti=true;addL
   say(['Repola. Tumma tupa isoine terasseineen, aitta, pieni huone ja huussi, ja koivun latvassa maja.','Pihalla on sammalta, kiviä ja mäntyjä. Hiekkatie kulkee pihan itäreunaa.',rnpcPaikat().ilona&&rnpcPaikat().ilona.tyo?'Terassilta kuuluu näppäimistöjen naputusta.':'Pagodalamput reunustavat polkuja.']);}}
 function goLmetsa(from){fadeTo(()=>{S.scene='lmetsa';useMap('lmetsa');if(from==='repola')placePlayer(0,6,'right');else placePlayer(15,6,'left');groundDirty=true;hud();save();},
   ()=>{if(!S.flags.lmetsaKaynti){S.flags.lmetsaKaynti=true;save();say(['Metsätie länteen. Polku on kapea ja vähän kesken, kuin joku olisi vasta päättämässä, minne se vie.','Käsin maalattu kyltti osoittaa länteen: REPOLA.']);}});}
-function goRepola(){fadeTo(()=>{S.scene='repola';useMap('repola');placePlayer(24,10,'left');groundDirty=true;hud();save();},repolaKaynti);}
+function goRepola(){fadeTo(()=>{S.scene='repola';useMap('repola');placePlayer(24,19,'up');groundDirty=true;hud();save();},repolaKaynti);}
 function goKylaLansi(){fadeTo(()=>{S.scene='kyla';useMap('kyla');placePlayer(0,15,'right');groundDirty=true;hud();save();});}
 function repolaInteract(o){const tyo=S.time>=RNPC_TYO[0]&&S.time<RNPC_TYO[1],yo=S.time<RNPC_UNI[0]||S.time>=RNPC_UNI[1];
   switch(o.k){
@@ -5506,8 +5506,8 @@ function tryStep(d){const [dx,dy]=DIRS[d];const nx=PL.x+dx,ny=PL.y+dy;
   if(S.scene==='lmetsa'&&nx>=YW)return goKylaLansi();
   if(S.scene==='lmetsa'&&nx<0)return goRepola();
   if(S.scene==='repola'&&kahviKesken()&&(nx>=YW||nx<0||ny<0||ny>=YH))return kahviLahto();
-  if(S.scene==='repola'&&nx>=YW&&ny===10)return goLmetsa('repola');
-  if(S.scene==='repola'&&(ny<0||ny>=YH)&&(nx===23||nx===24))return say('Hiekkatie jatkuu naapurimökeille. Repolan väki tuntee jokaisen montun nimeltä.');
+  if(S.scene==='repola'&&ny>=YH&&(nx===23||nx===24))return goLmetsa('repola');
+  if(S.scene==='repola'&&ny<0&&(nx===23||nx===24))return say('Hiekkatie jatkuu naapurimökeille. Repolan väki tuntee jokaisen montun nimeltä.');
   if(solid(nx,ny))return;
   PL.tx=nx;PL.ty=ny;PL.moving=true;PL.parity^=1;}
 function updatePlayer(){
